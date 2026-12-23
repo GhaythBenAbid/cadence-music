@@ -2,7 +2,7 @@ name: Source checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/trip-mix]
   pull_request:
   workflow_dispatch:
 
@@ -98,3 +98,11 @@ jobs:
           -destination "$TEST_DESTINATION" -derivedDataPath .build/iOS
           CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- ONLY_ACTIVE_ARCH=YES
           -only-testing:CadenceUITests/CadenceUITests/testWelcomeValidation test
+      - name: Trip Mix iPhone smoke check
+        env:
+          TEST_DESTINATION: ${{ steps.simulator.outputs.destination }}
+        run: >-
+          xcodebuild -project Cadence.xcodeproj -scheme Cadence
+          -destination "$TEST_DESTINATION" -derivedDataPath .build/iOS
+          CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- ONLY_ACTIVE_ARCH=YES
+          -only-testing:CadenceUITests/CadenceUITests/testTripMixOpensWithoutAnAccountOrLocationPermission test

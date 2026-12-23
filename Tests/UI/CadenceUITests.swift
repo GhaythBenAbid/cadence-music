@@ -1,5 +1,19 @@
 import XCTest
 final class CadenceUITests:XCTestCase{
+    @MainActor func testTripMixOpensWithoutAnAccountOrLocationPermission(){
+        let app=demo()
+        let link=app.buttons["tripmix.open"].firstMatch
+        for _ in 0..<4 where !link.isHittable{app.swipeUp()}
+        XCTAssertTrue(link.waitForExistence(timeout:5));link.tap()
+        XCTAssertTrue(app.navigationBars["Trip Mix"].waitForExistence(timeout:5))
+        XCTAssertTrue(app.textFields["tripMix.origin.query"].exists)
+        XCTAssertTrue(app.textFields["tripMix.destination.query"].exists)
+        let findRoute=app.buttons["tripMix.findRoute"]
+        XCTAssertTrue(findRoute.exists)
+        XCTAssertFalse(findRoute.isEnabled)
+        XCTAssertFalse(app.alerts.firstMatch.exists)
+    }
+
     @MainActor func testDemoLibraryPlaybackAndRunScreen(){
         let app=demo()
         XCTAssertTrue(app.staticTexts["Find your\nrhythm."].waitForExistence(timeout:15))

@@ -368,6 +368,88 @@ import CadenceCore
         prepareAudio();audio.play(songs,startingAt:startingAt,resolver:{[weak self] in self?.playbackURL($0)},artwork:{[weak self] in self?.art($0)},position:position)
     }
 
+    var tripMixAccountKey:String? { isDemo ? "cadence-demo" : credentials?.accountKey }
+
+    private func tripMixLocalURL(_ song:Song)->URL? {
+        if isDemo{return DemoLibrary.url(song)}
+        if let cached=downloads.url(song){return cached}
+        guard let account=tripMixAccountKey,local.mix?.accountKey==account else{return nil}
+        return local.localURL(song)
+    }
+
+    func buildTripMix(targetSeconds:Int)async throws->TripMixResult<Song> {
+        guard let account=tripMixAccountKey else{throw CadenceError.message("Sign in to build a mix from your library.")}
+        let saved = local.mix.flatMap{ $0.accountKey==account ? $0.songs : nil } ?? []
+        let localSongs = isDemo ? DemoLibrary.songs : (downloads.songs + saved).filter{tripMixLocalURL($0) != nil}
+        func uniqueTimed(_ songs:[Song])->[Song] {
+            var seen=Set<String>()
+            return songs.filter{!$0.id.isEmpty && ($0.duration ?? 0)>0 && seen.insert($0.id).inserted}
+        }
+
+        // Use only the signed-in Cadence library, not the external discovery catalog.
+        // History ranks otherwise equally good fits; it does not introduce new tracks.
+        var songs=uniqueTimed(localSongs)
+        if !isDemo && !offline {
+            let albumSongs=albums.flatMap{ $0.song ?? [] }
+            let playlistSongs=playlists.flatMap{ $0.entry ?? [] }
+            songs=uniqueTimed(songs + favorites + albumSongs + playlistSongs + discovery)
+            if songs.count<60,let api {
+                do {
+                    let more=try await api.randomSongs(count:100)
+                    try Task.checkCancellation()
+                    guard tripMixAccountKey==account else{throw CancellationError()}
+                    songs=uniqueTimed(songs + more)
+                } catch {
+                    try Task.checkCancellation()
+                    guard tripMixAccountKey==account else{throw CancellationError()}
+                    if songs.isEmpty{throw error}
+                }
+            }
+        }
+        try Task.checkCancellation()
+        guard tripMixAccountKey==account else{throw CancellationError()}
+        // Connectivity may have changed while the candidate metadata was loading.
+        if offline{songs=songs.filter{tripMixLocalURL($0) != nil}}
+
+        let favoriteIDs=Set(favorites.map(\.id)), localIDs=Set(localSongs.map(\.id))
+        let lastListen=Dictionary(uniqueKeysWithValues:history.profile.recent.map{($0.song.id,$0)})
+        let preferences=songs.reduce(into:[String:Int]()){ result,song in
+            let event=lastListen[song.id]
+            result[song.id]=(favoriteIDs.contains(song.id) ? 8 : 0)
+                + (localIDs.contains(song.id) ? 4 : 0)
+                + (event.map{ $0.skipped ? -5 : 2 } ?? 0)
+        }
+        let candidates=songs
+        let fitTask=Task.detached(priority:.userInitiated){
+            TripMixEngine.fit(candidates,targetSeconds:targetSeconds,id:\.id,
+                              durationSeconds:{ $0.duration ?? 0 },preference:{ preferences[$0.id] ?? 0 })
+        }
+        let result=await withTaskCancellationHandler(operation:{await fitTask.value},onCancel:{fitTask.cancel()})
+        try Task.checkCancellation()
+        guard tripMixAccountKey==account else{throw CancellationError()}
+        return result
+    }
+
+    func playTripMix(_ songs:[Song])async throws {
+        guard tripMixAccountKey != nil,!songs.isEmpty else{throw CadenceError.message("Build a mix before playing it.")}
+        guard songs.count<=1000,Set(songs.map(\.id)).count==songs.count else{throw CadenceError.message("Rebuild this mix before playing it.")}
+        guard !transferringPlayback,!hasUnconfirmedOutgoingTransfer,!hasUnconfirmedIncomingTransfer else{
+            throw CadenceError.message("Finish the current playback transfer before starting a mix.")
+        }
+        if offline || isDemo {
+            guard songs.allSatisfy({tripMixLocalURL($0) != nil}) else{
+                throw CadenceError.message("Some of these tracks aren't available offline. Rebuild the mix with saved music or reconnect.")
+            }
+        }
+        try Task.checkCancellation()
+        // A duration-matched queue must not grow or loop after its final track.
+        let snapshot=PlaybackSnapshot(queue:PlaybackQueue(songs:songs),position:0,repeats:false,
+                                      volume:audio.volume,repeatMode:.off,autoplay:false)
+        catalogEpoch=UUID();globalPlayback.stopWaiting()
+        if playingOnMac{try await continueOnMac(snapshot:snapshot,play:true)}
+        else{prepareAudio();try audio.install(snapshot,autoplay:true)}
+    }
+
     func download(_ songs:[Song]){guard signedIn else{return};downloadManager.enqueue(songs)}
     func cancelDownloads(){downloadManager.cancelAll()}
     func favorite(_ song:Song) async {

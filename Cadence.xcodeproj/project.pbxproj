@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		8A9134719F84458CBA7B341F /* TripMixRouting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A9134719F84458CBA7B341D /* TripMixRouting.swift */; };
+		8A9134719F84458CBA7B3420 /* TripMixView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A9134719F84458CBA7B341E /* TripMixView.swift */; };
 		0217969212050509CE4F193F /* MacViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82CFDFF03FF94DAA50F61379 /* MacViews.swift */; };
 		04BD04AA929E39CF1195AD92 /* GlobalCatalogViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5072428F8DE02C344CA04F64 /* GlobalCatalogViews.swift */; };
 		098942F3E0EE00D27DE725F1 /* PreparationCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A564A53677FF8CDF20F6E912 /* PreparationCenter.swift */; };
@@ -163,6 +165,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		8A9134719F84458CBA7B341D /* TripMixRouting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripMixRouting.swift; sourceTree = "<group>"; };
+		8A9134719F84458CBA7B341E /* TripMixView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripMixView.swift; sourceTree = "<group>"; };
 		016590FC6D8DCB636F11142E /* PlaybackUpgradeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackUpgradeTests.swift; sourceTree = "<group>"; };
 		0892E71102BC1717467332B1 /* LiveGlobalSearchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveGlobalSearchTests.swift; sourceTree = "<group>"; };
 		0A43728D47A1365C8A6A3053 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -413,6 +417,8 @@
 				5F57BA8AF1D49AEBC1D8F0FD /* PhoneStore.swift */,
 				DDB2C401C78815BF7DBA4254 /* PhoneViews.swift */,
 				9C89AF3FE388D4395C07A578 /* PlaybackDevicesView.swift */,
+				8A9134719F84458CBA7B341D /* TripMixRouting.swift */,
+				8A9134719F84458CBA7B341E /* TripMixView.swift */,
 				85EDEC3120BF4C83E9CED998 /* WatchPreparation.swift */,
 			);
 			path = iOS;
@@ -741,6 +747,8 @@
 				AEE9BE66827108E602BC36CF /* PreparationListView.swift in Sources */,
 				4C6DEBC5AE59AF0FAEB9C51D /* SpotifyImportState.swift in Sources */,
 				D0BB4C146ED7869493C1C5B5 /* SpotifyImportView.swift in Sources */,
+				8A9134719F84458CBA7B341F /* TripMixRouting.swift in Sources */,
+				8A9134719F84458CBA7B3420 /* TripMixView.swift in Sources */,
 				4CDE00597C6BA7BF8178B3C9 /* WatchBridge.swift in Sources */,
 				B3E3DFAF84551D271ACAA74F /* WatchMixSending.swift in Sources */,
 				D221A9DFBDA524E3245DCE59 /* WatchPreparation.swift in Sources */,

@@ -82,6 +82,29 @@ struct LibraryView:View{
                 HStack{Wordmark();Spacer();NavigationLink{SettingsView()}label:{Image(systemName:"person.crop.circle").font(.title2).frame(width:44,height:44)}.accessibilityLabel("Your account").accessibilityIdentifier("account.open");Text(store.isDemo ? "DEMO" : "YOUR LIBRARY").font(.system(size:9,weight:.bold)).tracking(1.5).padding(9).background(.white,in:Capsule())}.padding(.top,12)
                 VStack(alignment:.leading,spacing:5){Text("Find your\nrhythm.").font(.system(size:48,weight:.medium,design:.serif)).tracking(-1.8);Text("Good music. A little room to move.").font(.subheadline).foregroundStyle(Palette.muted)}
                 NavigationLink{RunView()}label:{RunHero(mix:store.local.mix,confirmed:store.confirmedCount)}.buttonStyle(.plain)
+                NavigationLink {
+                    TripMixView(makeMix:{try await store.buildTripMix(targetSeconds:$0)},
+                                playMix:{try await store.playTripMix($0)})
+                        .id(store.tripMixAccountKey)
+                        .toolbar(.visible,for:.navigationBar)
+                } label: {
+                    HStack(spacing:14){
+                        Image(systemName:"point.topleft.down.to.point.bottomright.curvepath")
+                            .font(.headline).frame(width:44,height:44)
+                            .background(Palette.lime,in:RoundedRectangle(cornerRadius:14))
+                            .accessibilityHidden(true)
+                        VStack(alignment:.leading,spacing:4){
+                            Text("Trip Mix").font(.headline)
+                            Text("Pick a route. Fit music to the ride.")
+                                .font(.subheadline).foregroundStyle(Palette.muted)
+                        }
+                        Spacer()
+                        Image(systemName:"chevron.right").font(.caption.weight(.semibold))
+                            .accessibilityHidden(true)
+                    }
+                    .foregroundStyle(Palette.ink).padding(14)
+                    .background(Palette.card,in:RoundedRectangle(cornerRadius:20))
+                }.buttonStyle(.plain).accessibilityIdentifier("tripmix.open")
                 if store.offline{Label("Offline · saved music is ready",systemImage:"wifi.slash").font(.caption)}
 
                 NavigationLink("Your listening"){ListeningHistoryView(history:store.history,model:store.discover,playback:store.globalPlayback,play:{store.play([$0],position:$1)},playGlobal:store.playGlobal,interaction:CatalogInteraction(history:store.history,playlists:store.playlists,act:{store.catalogAction($0,action:$1,playlistID:$2)},resume:store.resumePrepared,createPlaylist:store.createCatalogPlaylist))}
